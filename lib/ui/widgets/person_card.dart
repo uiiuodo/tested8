@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../data/model/person.dart';
 import '../../../core/theme/app_theme.dart';
-import '../widgets/blob_avatar.dart';
+import '../../../core/theme/category_colors.dart';
 
 class PersonCard extends StatelessWidget {
   final Person person;
@@ -69,71 +69,50 @@ class PersonCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Profile Image
-            BlobAvatar(imageUrl: person.profileImage, size: 48),
-            const SizedBox(width: 16),
-
-            // Info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        person.name,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.darkGrey,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 1,
-                        height: 12,
-                        color: AppColors.grey.withOpacity(0.5),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        person.relationship,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          person.memo,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.grey,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (dDayString != null) ...[
-                        const SizedBox(width: 8),
-                        Text(
-                          dDayString,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.lavender,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
+            // Color Dot
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                color: getCategoryColor(person.relationship),
+                shape: BoxShape.circle,
               ),
             ),
+            const SizedBox(width: 12),
+
+            // Name
+            Expanded(
+              child: Text(
+                person.name,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.black,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+
+            // D-Day Badge
+            if (dDayString != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.lavender.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  dDayString,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.lavender,
+                  ),
+                ),
+              ),
+            ],
 
             // Reorder Handle
             if (isReorderMode)

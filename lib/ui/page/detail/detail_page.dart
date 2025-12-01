@@ -238,7 +238,7 @@ class DetailPage extends StatelessWidget {
                 runSpacing: 8,
                 children: entry.value.map<Widget>((pref) {
                   return Chip(
-                    label: Text('${pref.isLiked ? '👍' : '👎'} ${pref.item}'),
+                    label: Text('${pref.isLiked ? '👍' : '👎'} ${pref.name}'),
                     backgroundColor: pref.isLiked
                         ? AppColors.lightYellow
                         : AppColors.lightGrey,

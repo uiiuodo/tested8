@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'home_controller.dart';
 import '../../widgets/person_card.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/category_colors.dart';
 import '../../../core/routes/app_pages.dart';
 
 class HomePage extends StatelessWidget {
@@ -74,115 +75,160 @@ class HomePage extends StatelessWidget {
                 ],
               ),
             ),
-            // Simplified Two-Button Filter
+            // Filter & Legend Area
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // "All" Button
-                  Obx(() {
-                    final isAllSelected = controller.selectedCategories.isEmpty;
-                    return GestureDetector(
-                      onTap: controller.clearCategorySelection,
-                      child: Container(
-                        height: 28,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          color: isAllSelected
-                              ? const Color(0xFFCFCFEA)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(16),
-                          border: isAllSelected
-                              ? null
-                              : Border.all(color: const Color(0xFFDADADA)),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '전체',
-                          style: TextStyle(
-                            color: isAllSelected
-                                ? const Color(0xFF5B4FCF)
-                                : const Color(0xFF666666),
-                            fontSize: 14,
-                            fontWeight: isAllSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                  const SizedBox(width: 8),
-                  // "Select" Button
-                  GestureDetector(
-                    onTap: () => _showCategoryBottomSheet(context, controller),
-                    child: Container(
-                      height: 28,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFDADADA)),
-                      ),
-                      alignment: Alignment.center,
-                      child: Row(
-                        children: const [
-                          Text(
-                            '선택',
-                            style: TextStyle(
-                              color: Color(0xFF666666),
-                              fontSize: 14,
+                  // Filter Buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // "All" Button
+                      Obx(() {
+                        final isAllSelected =
+                            controller.selectedCategories.isEmpty;
+                        return GestureDetector(
+                          onTap: controller.clearCategorySelection,
+                          child: Container(
+                            height: 28,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: isAllSelected
+                                  ? const Color(0xFFCFCFEA)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(16),
+                              border: isAllSelected
+                                  ? null
+                                  : Border.all(color: const Color(0xFFDADADA)),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '전체',
+                              style: TextStyle(
+                                color: isAllSelected
+                                    ? const Color(0xFF5B4FCF)
+                                    : const Color(0xFF666666),
+                                fontSize: 14,
+                                fontWeight: isAllSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 16,
-                            color: Color(0xFF666666),
+                        );
+                      }),
+                      const SizedBox(width: 8),
+                      // "Select" Button
+                      GestureDetector(
+                        onTap: () =>
+                            _showCategoryBottomSheet(context, controller),
+                        child: Container(
+                          height: 28,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: const Color(0xFFDADADA)),
                           ),
-                        ],
+                          alignment: Alignment.center,
+                          child: Row(
+                            children: const [
+                              Text(
+                                '선택',
+                                style: TextStyle(
+                                  color: Color(0xFF666666),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down,
+                                size: 16,
+                                color: Color(0xFF666666),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
+                  const SizedBox(height: 8),
+
+                  // Summary Text & Legend
+                  Obx(() {
+                    final selected = controller.selectedCategories;
+                    String summaryText = '';
+                    if (selected.isNotEmpty) {
+                      if (selected.length == 1) {
+                        summaryText = '${selected[0]} 선택됨';
+                      } else if (selected.length == 2) {
+                        summaryText = '${selected[0]}, ${selected[1]} 선택됨';
+                      } else {
+                        summaryText =
+                            '${selected[0]}, ${selected[1]} 외 ${selected.length - 2}건 선택됨';
+                      }
+                    }
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (summaryText.isNotEmpty)
+                          GestureDetector(
+                            onTap: () =>
+                                _showCategoryBottomSheet(context, controller),
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Text(
+                                summaryText,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF999999),
+                                ),
+                              ),
+                            ),
+                          ),
+                        // Legend
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: controller.availableCategories.map((
+                              category,
+                            ) {
+                              return Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: getCategoryColor(category),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    category,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF777777),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    );
+                  }),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            // Summary Text
-            Obx(() {
-              if (controller.selectedCategories.isEmpty) {
-                return const SizedBox.shrink();
-              }
-
-              final selected = controller.selectedCategories;
-              String summaryText = '';
-              if (selected.length == 1) {
-                summaryText = '${selected[0]} 선택됨';
-              } else if (selected.length == 2) {
-                summaryText = '${selected[0]}, ${selected[1]} 선택됨';
-              } else {
-                summaryText =
-                    '${selected[0]}, ${selected[1]} 외 ${selected.length - 2}건 선택됨';
-              }
-
-              return Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-                child: GestureDetector(
-                  onTap: () => _showCategoryBottomSheet(context, controller),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      summaryText,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF999999),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
             const SizedBox(height: 4),
             // List
             Expanded(
@@ -525,31 +571,5 @@ class HomePage extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Color _getCategoryColor(String category) {
-    switch (category) {
-      case '가족':
-        return const Color(0xFFE4D4FF); // Lavender
-      case '친구':
-        return const Color(0xFFCFF5E7); // Mint
-      case '직장':
-        return const Color(0xFFDCEBFF); // Light Blue
-      case '지인':
-        return const Color(0xFFF6EAD2); // Beige
-      default:
-        return const Color(0xFFEEEEEE); // Grey
-    }
-  }
-
-  Color _getCategoryTextColor(Color backgroundColor) {
-    // Simple logic: darken the background color for text
-    // Or just return a dark grey/black for readability
-    // The requirement says "slightly darker tone of the same color",
-    // but for simplicity and readability, let's use a dark grey or black
-    // unless we want to implement HSL darkening.
-    // Let's try to darken it a bit.
-    final hsl = HSLColor.fromColor(backgroundColor);
-    return hsl.withLightness((hsl.lightness - 0.4).clamp(0.0, 1.0)).toColor();
   }
 }

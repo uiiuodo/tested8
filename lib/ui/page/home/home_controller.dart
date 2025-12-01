@@ -80,10 +80,15 @@ class HomeController extends GetxController {
     selectedCategories.clear();
   }
 
-  // ------ 카테고리 추가/수정/삭제 로직 ------
-  void addCategory(String category) {
-    _personRepository.addCategory(category);
-    // ✅ repository 내용이 바뀌었으니, availableCategories도 다시 복사
+  // ------- 카테고리 추가/수정/삭제 -------
+
+  void addCategory(String category) async {
+    // 새로 만드는 커스텀 카테고리용 기본 색상 (연보라계열)
+    const int defaultCustomColor = 0xFFE6DAFF;
+
+    await _personRepository.addCategory(category, defaultCustomColor);
+
+    // repository 내용이 바뀌었으니, availableCategories도 다시 복사
     availableCategories.assignAll(_personRepository.categories);
   }
 

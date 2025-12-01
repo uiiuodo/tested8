@@ -9,11 +9,12 @@ class PersonRepository extends GetxService {
   final RxList<Person> _people = <Person>[].obs;
   List<Person> get people => _people;
 
-  final RxList<String> _categories = <String>[].obs;
-  List<String> get categories => _categories;
+  final RxMap<String, int> _categoryColors = <String, int>{}.obs;
+  List<String> get categories => _categoryColors.keys.toList();
 
   static const String _storageKey = 'people_data';
-  static const String _categoryStorageKey = 'category_data';
+  static const String _categoryStorageKey =
+      'category_data_v2'; // Changed key for new format
 
   @override
   void onInit() {
@@ -27,10 +28,16 @@ class PersonRepository extends GetxService {
     // Load Categories
     final String? categoriesJson = prefs.getString(_categoryStorageKey);
     if (categoriesJson != null) {
-      final List<dynamic> decoded = jsonDecode(categoriesJson);
-      _categories.assignAll(decoded.cast<String>());
+      final Map<String, dynamic> decoded = jsonDecode(categoriesJson);
+      _categoryColors.assignAll(decoded.map((k, v) => MapEntry(k, v as int)));
     } else {
-      _categories.assignAll(['가족', '친구', '직장', '지인']);
+      // Default categories with colors
+      _categoryColors.assignAll({
+        '가족': 0xFFCFCFEA, // Light Purple
+        '친구': 0xFFB9F2DF, // Mint
+        '직장': 0xFFE3E6EC, // Light Grey
+        '지인': 0xFFFFF3BF, // Light Yellow
+      });
       _saveCategories();
     }
 
@@ -52,7 +59,7 @@ class PersonRepository extends GetxService {
 
   Future<void> _saveCategories() async {
     final prefs = await SharedPreferences.getInstance();
-    final String encoded = jsonEncode(_categories);
+    final String encoded = jsonEncode(_categoryColors);
     await prefs.setString(_categoryStorageKey, encoded);
   }
 
@@ -109,17 +116,18 @@ class PersonRepository extends GetxService {
   }
 
   // Category Management
-  Future<void> addCategory(String category) async {
-    if (!_categories.contains(category)) {
-      _categories.add(category);
+  Future<void> addCategory(String category, int colorValue) async {
+    if (!_categoryColors.containsKey(category)) {
+      _categoryColors[category] = colorValue;
       await _saveCategories();
     }
   }
 
   Future<void> updateCategory(String oldName, String newName) async {
-    int index = _categories.indexOf(oldName);
-    if (index != -1) {
-      _categories[index] = newName;
+    if (_categoryColors.containsKey(oldName)) {
+      final int color = _categoryColors[oldName]!;
+      _categoryColors.remove(oldName);
+      _categoryColors[newName] = color;
       await _saveCategories();
 
       // Update all people who have this category
@@ -137,7 +145,11 @@ class PersonRepository extends GetxService {
   }
 
   Future<void> deleteCategory(String category) async {
-    _categories.remove(category);
+    _categoryColors.remove(category);
     await _saveCategories();
+  }
+
+  int getCategoryColor(String category) {
+    return _categoryColors[category] ?? 0xFFE6DAFF;
   }
 }
